@@ -1,0 +1,56 @@
+plugins {
+    id 'fabric-loom' version '1.19.4'
+    id 'java'
+}
+
+group = 'com.radgymsautopilot'
+version = '1.0.0'
+
+base {
+    archivesName = 'radgyms-autopilot'
+}
+
+repositories {
+    mavenCentral()
+    maven { url 'https://maven.fabricmc.net/' }
+}
+
+dependencies {
+    minecraft 'com.mojang:minecraft:1.21.1'
+    mappings loom.officialMojangMappings()
+    modImplementation 'net.fabricmc:fabric-loader:0.20.1'
+    modImplementation 'net.fabricmc.fabric-api:fabric-api:0.116.19+1.21.1'
+
+    // Local installed mod jars, compile-only (present at runtime in the modpack).
+    modCompileOnly files('libs/Cobblemon-fabric-1.8.4+1.21.1.jar')
+    modCompileOnly files('libs/rad-gyms-fabric-0.5.1.jar')
+    modCompileOnly files('libs/rctapi-fabric-1.21.1-0.16.2-beta.jar')
+    modCompileOnly files('libs/fabric-language-kotlin-1.14.4+kotlin.2.5.0.jar')
+    modCompileOnly files('libs/cobblemon_smartphone-fabric-2.5.1.jar')
+
+    // Kotlin stdlib is provided at runtime by fabric-language-kotlin, but needed to compile
+    // against Kotlin types exposed by Cobblemon / Rad Gyms / Cobblemon Smartphone.
+    compileOnly 'org.jetbrains.kotlin:kotlin-stdlib:2.5.0'
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+    withSourcesJar()
+}
+
+tasks.withType(JavaCompile).configureEach {
+    it.options.release = 21
+    it.options.encoding = 'UTF-8'
+}
+
+processResources {
+    inputs.property 'version', project.version
+    filesMatching('fabric.mod.json') {
+        expand 'version': project.version
+    }
+}
+
+jar {
+    from('LICENSE')
+}

@@ -1,0 +1,18 @@
+# Build outputs
+build/
+.gradle/
+out/
+run/
+runClient/
+runServer/
+.idea/
+*.iml
+*.ipr
+*.iws
+
+# Local Minecraft mod jars (see libs/README.md)
+libs/*.jar
+
+# OS / editor
+.DS_Store
+Thumbs.db

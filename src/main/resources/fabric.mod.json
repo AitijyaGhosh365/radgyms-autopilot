@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "radgyms_autopilot",
+  "version": "${version}",
+  "name": "Rad Gyms Autopilot",
+  "description": "Client-side auto-runner for Cobblemon Rad Gyms (gym-key mode) with singles/doubles/triples support.",
+  "authors": ["radgyms_autopilot"],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["com.radgymsautopilot.RadGymsAutoClient"]
+  },
+  "depends": {
+    "fabricloader": ">=0.17.2",
+    "minecraft": "~1.21.1",
+    "java": ">=21",
+    "fabric-api": "*",
+    "cobblemon": ">=1.8.4",
+    "rad_gyms": ">=0.5.1"
+  }
+}
