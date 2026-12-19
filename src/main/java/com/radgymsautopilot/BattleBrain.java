@@ -68,10 +68,11 @@ public final class BattleBrain {
         ActiveClientBattlePokemon active = req.getActivePokemon();
         if (active == null) return null;
 
+        // Only adjacent opponents are valid targets for single-target moves. In doubles
+        // and triples this keeps Flare Blitz-style moves off far-side slots that the
+        // server would reject as an invalid action.
         List<Targetable> opponents = new ArrayList<>();
-        for (Targetable t : active.getAllActivePokemon()) {
-            if (!active.isAllied(t)) opponents.add(t);
-        }
+        for (Targetable t : active.getAdjacentOpponents()) opponents.add(t);
         if (opponents.isEmpty()) {
             Targetable opposite = active.getOppositeOpponent();
             if (opposite != null) opponents.add(opposite);
