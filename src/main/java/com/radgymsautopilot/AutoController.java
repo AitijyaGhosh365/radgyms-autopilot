@@ -422,6 +422,12 @@ public final class AutoController {
         state = next;
         phaseTicks = 0;
 
+        if (next == State.FIND_EXIT) {
+            // A fresh gym instance has a new exit block. Clear the previous run's
+            // position so we never path to a stale exit 256 blocks behind us.
+            exitTarget = null;
+        }
+
         if (next == State.DONE) {
             nav.stop();
             if (mc.player != null && hasGymKeyAnywhere(mc.player)) {
