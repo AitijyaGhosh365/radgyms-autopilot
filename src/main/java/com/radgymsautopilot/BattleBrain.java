@@ -68,15 +68,6 @@ public final class BattleBrain {
         ActiveClientBattlePokemon active = req.getActivePokemon();
         if (active == null) return null;
 
-        List<Targetable> opponents = new ArrayList<>();
-        for (Targetable t : active.getAllActivePokemon()) {
-            if (!active.isAllied(t)) opponents.add(t);
-        }
-        if (opponents.isEmpty()) {
-            Targetable opposite = active.getOppositeOpponent();
-            if (opposite != null) opponents.add(opposite);
-        }
-
         InBattleMove bestMove = null;
         Targetable bestTarget = null;
         double bestScore = Double.NEGATIVE_INFINITY;
@@ -88,7 +79,10 @@ public final class BattleBrain {
             boolean mustUse = m.mustBeUsed();
 
             if (power > 0.0) {
-                for (Targetable target : opponents) {
+                // Only score targets the move is actually allowed to hit. In doubles/triples
+                // a single-target move can only reach adjacent opponents; targeting p2a across
+                // the field is rejected as an invalid action.
+                for (Targetable target : validOpponentTargets(active, template)) {
                     double score = scoreMove(template, active, target);
                     if (mustUse) score += 1_000_000.0;
                     if (score > bestScore) {
@@ -112,18 +106,38 @@ public final class BattleBrain {
 
         if (bestMove == null) return null;
 
-        String targetPnx = null;
+        String targetPnx;
         if (bestTarget != null) {
             targetPnx = bestTarget.getPNX();
         } else {
-            MoveTarget moveTarget = Moves.getByNameOrDummy(bestMove.getId()).getTarget();
+            MoveTemplate template = Moves.getByNameOrDummy(bestMove.getId());
+            MoveTarget moveTarget = template.getTarget();
             if (isSelfOrAllyTarget(moveTarget)) {
                 targetPnx = active.getPNX();
-            } else if (!opponents.isEmpty()) {
-                targetPnx = opponents.get(0).getPNX();
+            } else {
+                List<Targetable> opponents = validOpponentTargets(active, template);
+                targetPnx = opponents.isEmpty() ? active.getPNX() : opponents.get(0).getPNX();
             }
         }
         return new MoveActionResponse(bestMove.getId(), targetPnx, null);
+    }
+
+    private List<Targetable> validOpponentTargets(ActiveClientBattlePokemon active, MoveTemplate template) {
+        List<Targetable> out = new ArrayList<>();
+        MoveTarget moveTarget = template.getTarget();
+        if (moveTarget != null) {
+            for (Targetable t : active.getMultiTargetList(moveTarget)) {
+                if (!active.isAllied(t)) out.add(t);
+            }
+        }
+        if (out.isEmpty()) {
+            for (Targetable t : active.getAdjacentOpponents()) out.add(t);
+        }
+        if (out.isEmpty()) {
+            Targetable opposite = active.getOppositeOpponent();
+            if (opposite != null) out.add(opposite);
+        }
+        return out;
     }
 
     private boolean isSelfOrAllyTarget(MoveTarget target) {
