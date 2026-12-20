@@ -26,7 +26,7 @@ dependencies {
     modCompileOnly files('libs/rad-gyms-fabric-0.5.1.jar')
     modCompileOnly files('libs/rctapi-fabric-1.21.1-0.16.2-beta.jar')
     modCompileOnly files('libs/fabric-language-kotlin-1.14.4+kotlin.2.5.0.jar')
-    modCompileOnly files('libs/cobblemon_smartphone-fabric-2.5.1.jar')
+    modCompileOnly files('libs/cobblemon_smartphone-fabric-2.6.0.jar')
 
     // Kotlin stdlib is provided at runtime by fabric-language-kotlin, but needed to compile
     // against Kotlin types exposed by Cobblemon / Rad Gyms / Cobblemon Smartphone.
